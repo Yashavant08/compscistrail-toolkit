@@ -11,21 +11,24 @@ const DEFAULT_ROUTES = [
     id: 1,
     module: "Computing Fundamentals",
     level: "Beginner",
-    description: "Hardware, binary logic, operating systems, and basic networking.",
+    duration: "4 Weeks",
+    description: "Hardware architecture, binary logic, operating systems, and basic networking.",
     path: "/curriculum/computing-fundamentals",
   },
   {
     id: 2,
     module: "Algorithms & Problem Solving",
     level: "Intermediate",
-    description: "Flowcharts, data structures, sorting, and computational thinking.",
+    duration: "6 Weeks",
+    description: "Flowcharts, core data structures, searching, sorting, and computational thinking.",
     path: "/curriculum/algorithms",
   },
   {
     id: 3,
     module: "Programming & Web Systems",
     level: "Intermediate",
-    description: "Python, JavaScript, databases, and building modern web tools.",
+    duration: "6 Weeks",
+    description: "Python, JavaScript, structured data, APIs, and building modern web tools.",
     path: "/curriculum/programming-web",
   },
 ];
@@ -37,7 +40,17 @@ const DEFAULT_REGIONAL_NOTES = {
   US: "Mapped to K–12 CS Framework core concepts and AP Computer Science principles.",
 };
 
-export default function HomePage() {
+const QUICK_HIGHLIGHTS = [
+  { label: "Core Tracks", value: "3 Pathways", subtext: "Beginner to Intermediate" },
+  { label: "Regional Standards", value: "4 Regions", subtext: "Global, India, UK & US" },
+  { label: "Curriculum Part 1", value: "4 Courses", subtext: "Structured open syllabus" },
+];
+
+export default function HomePage({
+  activePage = "home",
+  onNavigate,
+  onNavigateCurriculum,
+}) {
   const [region, setRegion] = useState("Global");
   const [selectedRoute, setSelectedRoute] = useState(null);
   const [routes, setRoutes] = useState(DEFAULT_ROUTES);
@@ -69,9 +82,35 @@ export default function HomePage() {
     };
   }, [region]);
 
+  const openCurriculum = () => {
+    if (onNavigateCurriculum) {
+      onNavigateCurriculum();
+    } else if (onNavigate) {
+      onNavigate("curriculum");
+    }
+  };
+
   const tableColumns = [
     { key: "module", label: "Computing Track" },
-    { key: "level", label: "Level" },
+    {
+      key: "level",
+      label: "Level",
+      render: (row) => (
+        <span
+          style={{
+            display: "inline-block",
+            padding: "3px 10px",
+            borderRadius: "999px",
+            fontSize: "0.78rem",
+            fontWeight: 600,
+            backgroundColor: row.level === "Beginner" ? "#dcfce7" : "#e0e7ff",
+            color: row.level === "Beginner" ? "#166534" : "#3730a3",
+          }}
+        >
+          {row.level}
+        </span>
+      ),
+    },
     { key: "description", label: "Overview" },
     {
       key: "action",
@@ -89,88 +128,163 @@ export default function HomePage() {
     "Standard computing curriculum context selected for your current region.";
 
   return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", backgroundColor: "#ffffff" }}>
-      <Header region={region} onRegionChange={setRegion} />
+    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", backgroundColor: "#f8fafc" }}>
+      <Header
+        region={region}
+        onRegionChange={setRegion}
+        activePage={activePage}
+        onNavigate={onNavigate}
+      />
 
-      <main style={{ flex: 1, maxWidth: "1040px", width: "100%", margin: "0 auto", padding: "32px 20px" }}>
+      <main style={{ flex: 1, maxWidth: "1080px", width: "100%", margin: "0 auto", padding: "36px 20px" }}>
+        {/* Hero Overview Card */}
         <section
           id="overview"
           style={{
-            backgroundColor: "#f8fafc",
-            border: "1px solid #e2e8f0",
-            borderRadius: "12px",
-            padding: "28px",
-            marginBottom: "32px",
+            background: "linear-gradient(135deg, #ffffff 0%, #eff6ff 100%)",
+            border: "1px solid #dbeafe",
+            borderRadius: "16px",
+            padding: "32px",
+            marginBottom: "28px",
+            boxShadow: "0 4px 16px rgba(15, 23, 42, 0.04)",
           }}
         >
-          <span
-            style={{
-              display: "inline-block",
-              backgroundColor: "#dbeafe",
-              color: "#1e40af",
-              fontSize: "0.78rem",
-              fontWeight: 700,
-              padding: "4px 10px",
-              borderRadius: "999px",
-              marginBottom: "12px",
-            }}
-          >
-            OPEN COMPUTING SCIENCE TOOLKIT
-          </span>
-          <h1 style={{ margin: "0 0 12px 0", fontSize: "1.9rem", color: "#0f172a", textAlign: "left" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px", marginBottom: "14px" }}>
+            <span
+              style={{
+                display: "inline-block",
+                backgroundColor: "#dbeafe",
+                color: "#1e40af",
+                fontSize: "0.75rem",
+                fontWeight: 700,
+                letterSpacing: "0.04em",
+                padding: "5px 12px",
+                borderRadius: "999px",
+              }}
+            >
+              OPEN COMPUTING SCIENCE TOOLKIT
+            </span>
+
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                fontSize: "0.8rem",
+                fontWeight: 600,
+                color: apiConnected ? "#15803d" : "#475569",
+                backgroundColor: apiConnected ? "#dcfce7" : "#f1f5f9",
+                padding: "4px 10px",
+                borderRadius: "999px",
+              }}
+            >
+              <span
+                style={{
+                  width: "7px",
+                  height: "7px",
+                  borderRadius: "50%",
+                  backgroundColor: apiConnected ? "#16a34a" : "#64748b",
+                }}
+              />
+              {apiConnected ? "Live Backend Connected" : "Local Fallback Mode"}
+            </span>
+          </div>
+
+          <h1 style={{ margin: "0 0 12px 0", fontSize: "2rem", lineHeight: 1.25, color: "#0f172a", textAlign: "left" }}>
             Structured Pathways into Computing Science
           </h1>
-          <p style={{ margin: "0 0 20px 0", fontSize: "1rem", color: "#475569", lineHeight: 1.6, textAlign: "left" }}>
+          <p style={{ margin: "0 0 22px 0", fontSize: "1.02rem", color: "#475569", lineHeight: 1.65, maxWidth: "760px", textAlign: "left" }}>
             CompSciTrail provides a clear, open overview of core computing concepts, region-aware
             curriculum mappings, and direct learning routes for students and educators.
           </p>
+
           <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", alignItems: "center" }}>
+            <Button variant="primary" onClick={openCurriculum}>
+              Explore Full Curriculum (Part 1)
+            </Button>
             <Button
-              variant="primary"
+              variant="secondary"
               onClick={() => document.getElementById("routes")?.scrollIntoView({ behavior: "smooth" })}
             >
               Browse Computing Routes
             </Button>
-            <Button
-              variant="secondary"
-              onClick={() => document.getElementById("regions")?.scrollIntoView({ behavior: "smooth" })}
-            >
-              Choose Region ({region})
-            </Button>
-            <span style={{ fontSize: "0.8rem", color: "#64748b" }}>
-              Data source: {apiConnected ? "Backend API" : "Local Fallback"}
-            </span>
           </div>
         </section>
 
-        <section id="regions" style={{ marginBottom: "36px" }}>
-          <h2 style={{ fontSize: "1.3rem", color: "#0f172a", marginBottom: "8px", textAlign: "left" }}>
-            Regional Curriculum Context
-          </h2>
-          <p style={{ fontSize: "0.92rem", color: "#64748b", marginBottom: "16px", textAlign: "left" }}>
-            Select a region to tailor curriculum pathways and reference standards:
-          </p>
+        {/* Quick Overview Metrics */}
+        <section
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+            gap: "16px",
+            marginBottom: "28px",
+          }}
+        >
+          {QUICK_HIGHLIGHTS.map((item) => (
+            <div
+              key={item.label}
+              style={{
+                backgroundColor: "#ffffff",
+                border: "1px solid #e2e8f0",
+                borderRadius: "12px",
+                padding: "18px 20px",
+                textAlign: "left",
+              }}
+            >
+              <div style={{ fontSize: "0.8rem", fontWeight: 600, color: "#64748b", marginBottom: "4px" }}>
+                {item.label}
+              </div>
+              <div style={{ fontSize: "1.35rem", fontWeight: 700, color: "#0f172a", marginBottom: "2px" }}>
+                {item.value}
+              </div>
+              <div style={{ fontSize: "0.82rem", color: "#475569" }}>{item.subtext}</div>
+            </div>
+          ))}
+        </section>
 
-          <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginBottom: "14px" }}>
-            {Object.keys(regionalNotes).map((reg) => (
-              <Button
-                key={reg}
-                variant={region === reg ? "primary" : "secondary"}
-                onClick={() => setRegion(reg)}
-              >
-                {reg}
-              </Button>
-            ))}
+        {/* Regional Curriculum Context */}
+        <section
+          id="regions"
+          style={{
+            backgroundColor: "#ffffff",
+            border: "1px solid #e2e8f0",
+            borderRadius: "14px",
+            padding: "24px",
+            marginBottom: "28px",
+          }}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px", marginBottom: "14px" }}>
+            <div>
+              <h2 style={{ fontSize: "1.25rem", color: "#0f172a", margin: "0 0 4px 0", textAlign: "left" }}>
+                Regional Curriculum Context
+              </h2>
+              <p style={{ fontSize: "0.9rem", color: "#64748b", margin: 0, textAlign: "left" }}>
+                Select a region to tailor curriculum pathways and reference standards:
+              </p>
+            </div>
+
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+              {Object.keys(regionalNotes).map((reg) => (
+                <Button
+                  key={reg}
+                  variant={region === reg ? "primary" : "secondary"}
+                  onClick={() => setRegion(reg)}
+                >
+                  {reg}
+                </Button>
+              ))}
+            </div>
           </div>
 
           <div
             style={{
               padding: "14px 18px",
-              borderRadius: "8px",
+              borderRadius: "10px",
               backgroundColor: "#eff6ff",
               border: "1px solid #bfdbfe",
               color: "#1e3a8a",
-              fontSize: "0.92rem",
+              fontSize: "0.93rem",
+              lineHeight: 1.5,
               textAlign: "left",
             }}
           >
@@ -178,13 +292,29 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="routes">
-          <h2 style={{ fontSize: "1.3rem", color: "#0f172a", marginBottom: "8px", textAlign: "left" }}>
-            Routes into Computing Content
-          </h2>
-          <p style={{ fontSize: "0.92rem", color: "#64748b", marginBottom: "16px", textAlign: "left" }}>
-            Jump directly into core subject tracks below:
-          </p>
+        {/* Routes into Computing Content */}
+        <section
+          id="routes"
+          style={{
+            backgroundColor: "#ffffff",
+            border: "1px solid #e2e8f0",
+            borderRadius: "14px",
+            padding: "24px",
+          }}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px", marginBottom: "16px" }}>
+            <div>
+              <h2 style={{ fontSize: "1.25rem", color: "#0f172a", margin: "0 0 4px 0", textAlign: "left" }}>
+                Routes into Computing Content
+              </h2>
+              <p style={{ fontSize: "0.9rem", color: "#64748b", margin: 0, textAlign: "left" }}>
+                Jump directly into core subject tracks or open the full course catalog:
+              </p>
+            </div>
+            <Button variant="outline" onClick={openCurriculum}>
+              View All Courses →
+            </Button>
+          </div>
 
           <Table columns={tableColumns} data={routes} />
         </section>
@@ -197,16 +327,35 @@ export default function HomePage() {
       >
         {selectedRoute && (
           <div>
-            <p style={{ marginTop: 0, color: "#334155", fontSize: "0.94rem" }}>
+            <p style={{ marginTop: 0, color: "#334155", fontSize: "0.95rem", lineHeight: 1.6 }}>
               {selectedRoute.description}
             </p>
-            <p style={{ fontSize: "0.86rem", color: "#64748b" }}>
+            <div
+              style={{
+                backgroundColor: "#f8fafc",
+                border: "1px solid #e2e8f0",
+                borderRadius: "8px",
+                padding: "12px",
+                fontSize: "0.86rem",
+                color: "#475569",
+              }}
+            >
               <strong>Target Region:</strong> {region} <br />
+              <strong>Level:</strong> {selectedRoute.level} <br />
               <strong>Route Path:</strong> <code>{selectedRoute.path}</code>
-            </p>
-            <div style={{ marginTop: "16px", display: "flex", justifyContent: "flex-end" }}>
-              <Button variant="primary" onClick={() => setSelectedRoute(null)}>
-                Continue to Module
+            </div>
+            <div style={{ marginTop: "18px", display: "flex", justifyContent: "flex-end", gap: "10px" }}>
+              <Button variant="secondary" onClick={() => setSelectedRoute(null)}>
+                Close
+              </Button>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  setSelectedRoute(null);
+                  openCurriculum();
+                }}
+              >
+                Open Curriculum
               </Button>
             </div>
           </div>
